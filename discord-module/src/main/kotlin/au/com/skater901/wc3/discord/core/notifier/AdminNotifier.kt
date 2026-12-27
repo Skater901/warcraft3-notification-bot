@@ -4,13 +4,11 @@ import au.com.skater901.wc3.api.core.service.AdminMessageNotifier
 import au.com.skater901.wc3.api.core.service.WC3GameNotificationService
 import au.com.skater901.wc3.discord.annotations.DiscordModule
 import au.com.skater901.wc3.utilities.collections.forEachAsync
+import au.com.skater901.wc3.utilities.coroutines.ensureActive
 import au.com.skater901.wc3.utilities.metricsWork
 import dev.minn.jda.ktx.coroutines.await
 import dev.minn.jda.ktx.messages.MessageCreate
 import jakarta.inject.Inject
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import net.dv8tion.jda.api.JDA
 import net.dv8tion.jda.api.exceptions.InsufficientPermissionException
 import org.slf4j.LoggerFactory
@@ -51,9 +49,7 @@ internal class AdminNotifier @Inject constructor(
                     logger.warn("Removing channel [ {} ] as the bot does not have permission to post there.", it)
                     wC3GameNotificationService.deleteNotification(it)
                 } catch (e: Exception) {
-                    if (e is CancellationException) {
-                        currentCoroutineContext().ensureActive()
-                    }
+                    ensureActive(e)
                     logger.error("Exception when sending admin message to channel [ {} ]:", it, e)
                 }
             }

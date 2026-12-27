@@ -20,7 +20,7 @@ plugins {
 }
 
 group = "au.com.skater901.wc3"
-version = "2.2.5"
+version = "2.2.6"
 
 repositories {
     mavenCentral()

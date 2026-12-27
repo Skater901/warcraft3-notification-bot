@@ -38,9 +38,9 @@ internal class DiscordGameNotifier @Inject constructor(
         notifyNewGameWork {
             val channel = try {
                 jda.getTextChannelById(notificationId)
-                    ?: throw InvalidNotificationException()
-            } catch (_: NumberFormatException) {
-                throw InvalidNotificationException()
+                    ?: throw InvalidNotificationException("Channel [ $notificationId ] not found")
+            } catch (e: NumberFormatException) {
+                throw InvalidNotificationException(e.message)
             }
 
             val roleToNotify = roleNotificationDAO.find(notificationId)
@@ -52,8 +52,8 @@ internal class DiscordGameNotifier @Inject constructor(
                         hostedGameMessages.computeIfAbsent(game.id) { mutableSetOf() }
                             .add(it to roleToNotify)
                     }
-            } catch (_: InsufficientPermissionException) {
-                throw InvalidNotificationException()
+            } catch (e: InsufficientPermissionException) {
+                throw InvalidNotificationException(e.message)
             }
         }
     }
@@ -62,7 +62,7 @@ internal class DiscordGameNotifier @Inject constructor(
     override suspend fun updateExistingGame(game: Game) {
         updateExistingGameWork {
             val invalidMessages = mutableSetOf<Pair<Long, String>>()
-            hostedGameMessages[game.id]?.forEachAsync { (message, roleToNotify) ->
+            hostedGameMessages[game.id]?.forEachAsync { [message, roleToNotify] ->
                 try {
                     message.edit(
                         content = roleToNotify?.encodeRole(),
@@ -77,8 +77,8 @@ internal class DiscordGameNotifier @Inject constructor(
                     }
                 }
             }
-            invalidMessages.forEach { (gameId, messageId) ->
-                hostedGameMessages[gameId]!!.removeIf { (message, _) -> message.id == messageId }
+            invalidMessages.forEach { [gameId, messageId] ->
+                hostedGameMessages[gameId]!!.removeIf { [message, _] -> message.id == messageId }
             }
         }
     }
@@ -86,7 +86,7 @@ internal class DiscordGameNotifier @Inject constructor(
     private val closeExpiredGameWork = metricsWork(::closeExpiredGame)
     override suspend fun closeExpiredGame(game: Game) {
         closeExpiredGameWork {
-            hostedGameMessages[game.id]?.forEachAsync { (message, roleToNotify) ->
+            hostedGameMessages[game.id]?.forEachAsync { [message, roleToNotify] ->
                 try {
                     message.edit(
                         content = roleToNotify?.encodeRole(),
@@ -147,7 +147,7 @@ internal class DiscordGameNotifier @Inject constructor(
                     value = if (gameRemoved) "After $timeString" else "$timeString ago"
                     inline = false
                 }
-                val (icon, url) = when (game.gameSource) {
+                val [icon, url] = when (game.gameSource) {
                     GameSource.WC3Maps -> "https://raw.githubusercontent.com/Skater901/warcraft3-notification-bot/main/assets/wc3maps_favicon.jpg" to "https://wc3maps.com/"
                     GameSource.WC3Stats -> "https://raw.githubusercontent.com/Skater901/warcraft3-notification-bot/main/assets/wc3stats_favicon.png" to "https://wc3stats.com/"
                     GameSource.WC3Connect -> "https://raw.githubusercontent.com/Skater901/warcraft3-notification-bot/main/assets/wc3connect_favicon.png" to "https://entgaming.net/"

@@ -6,4 +6,4 @@ package au.com.skater901.wc3.api.core.domain.exceptions
  *
  * When this exception is thrown, the notificationId that triggered it will be deleted from the database.
  */
-public class InvalidNotificationException : IllegalArgumentException()
+public class InvalidNotificationException(message: String? = null) : IllegalArgumentException(message)

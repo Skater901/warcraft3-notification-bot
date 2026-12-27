@@ -15,7 +15,7 @@ public suspend fun <T> Future<T>.await(): T {
         yield()
     }
 
-    when (state()) {
+    when (state()!!) {
         Future.State.SUCCESS -> return resultNow()
         Future.State.FAILED -> throw exceptionNow()
         Future.State.CANCELLED -> throw CancellationException()

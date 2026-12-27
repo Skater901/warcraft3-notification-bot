@@ -13,7 +13,7 @@ plugins {
 dependencies {
     api(libs.guice)
 
-    api("jakarta.ws.rs:jakarta.ws.rs-api:${jersey_version}")
+    api("jakarta.ws.rs:jakarta.ws.rs-api:$jersey_version")
 }
 
 kotlin {
